@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button"
 import { Select } from "@/components/ui/select"
 import { getQuotations, updateQuotationStatus } from "@/lib/api/salesman"
 import { format } from "date-fns"
-import { Check, X, RefreshCw, Loader2, FileDown } from "lucide-react"
+import { Check, X, RefreshCw, Loader2, FileDown, Download } from "lucide-react"
+import { printQuotation, downloadQuotationsCsv, quotationNumber } from "@/lib/quotationDocument"
 
 export default function QuotationsPage() {
   const [quotations, setQuotations] = useState<any[]>([])
@@ -44,7 +45,6 @@ export default function QuotationsPage() {
         setSelectedQuotation((prev: any) => ({
           ...prev,
           status: "APPROVED",
-          pdfUrl: `/uploads/quotations/quotation_${id}.pdf`,
         }))
       }
     } catch (e) {
@@ -74,6 +74,10 @@ export default function QuotationsPage() {
   }
 
   const columns: Column<any>[] = [
+    {
+      header: "Quotation",
+      accessor: (row) => quotationNumber(row),
+    },
     {
       header: "Date",
       accessor: (row) => format(new Date(row.createdAt), "MMM dd, yyyy HH:mm"),
@@ -105,20 +109,20 @@ export default function QuotationsPage() {
     },
     {
       header: "PDF",
-      accessor: (row) => row.status === "APPROVED" && row.pdfUrl ? (
+      accessor: (row) => (
         <Button
           variant="ghost"
           size="sm"
           onClick={(e) => {
             e.stopPropagation()
-            window.open(row.pdfUrl, "_blank")
+            printQuotation(row)
           }}
           className="text-blue-600 hover:text-blue-700"
-          title="Download PDF"
+          title="Print / Save as PDF"
         >
           <FileDown className="h-4 w-4" />
         </Button>
-      ) : "—",
+      ),
     },
     {
       header: "Actions",
@@ -181,10 +185,16 @@ export default function QuotationsPage() {
       <Topbar
         title="B2B Quotations"
         actions={
-          <Button size="sm" onClick={fetchQuotations} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => downloadQuotationsCsv(quotations)} disabled={loading || quotations.length === 0}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button size="sm" onClick={fetchQuotations} disabled={loading}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </div>
         }
       />
       <div className="p-4 lg:p-6 space-y-6">

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Loader2, FileDown } from "lucide-react"
+import { printQuotation } from "@/lib/quotationDocument"
 
 interface QuotationDetailDialogProps {
   open: boolean
@@ -160,15 +161,15 @@ export function QuotationDetailDialog({
           )}
 
           {/* PDF URL */}
-          {quotation.status === "APPROVED" && quotation.pdfUrl && (
+          {true && (
             <div className="pt-2">
               <Button
                 variant="outline"
                 className="w-full flex items-center justify-center gap-2"
-                onClick={() => window.open(quotation.pdfUrl, "_blank")}
+                onClick={() => printQuotation(quotation)}
               >
                 <FileDown className="h-4 w-4" />
-                View & Print Approved Quotation PDF
+                Print / Download Quotation (PDF)
               </Button>
             </div>
           )}
